@@ -266,7 +266,11 @@ $(B)/test_legacy_external_display: ios/Henge/LegacyExternalDisplay.swift ios/Hen
 $(B)/test_scene_manifest: tests/test_scene_manifest.swift | $(B)
 	xcrun --sdk macosx swiftc -parse-as-library $^ -o $@
 
-test-display-routing: $(B)/test_display_targets $(B)/test_display_router $(B)/test_external_screen_plan $(B)/test_legacy_external_display $(B)/test_scene_manifest
+$(B)/test_install_screen: ios/Henge/InstallScreen.swift tests/test_install_screen.swift | $(B)
+	xcrun --sdk macosx swiftc $^ -o $@
+
+test-display-routing: $(B)/test_install_screen $(B)/test_display_targets $(B)/test_display_router $(B)/test_external_screen_plan $(B)/test_legacy_external_display $(B)/test_scene_manifest
+	$(B)/test_install_screen
 	$(B)/test_display_targets
 	$(B)/test_display_router
 	$(B)/test_external_screen_plan

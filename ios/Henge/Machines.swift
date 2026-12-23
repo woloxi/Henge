@@ -27,6 +27,7 @@ private struct MachineFile: Codable {
     var ecid: UInt64
     var seed: UInt64?
     var ramMB: Int?
+    var performanceDisplay: Bool?
 }
 
 @MainActor
@@ -94,7 +95,7 @@ final class Machines: ObservableObject {
                                      ramMB: info.ramMB ?? Device.suggestedRAMGB * 1024, diskBytes: 64 << 30)
                 let os = (try? String(contentsOf: marker, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 mac.osName = os.isEmpty ? nil : os
-                (mac.screenWidth, mac.screenHeight) = Device.fittingScreen
+                (mac.screenWidth, mac.screenHeight) = Device.installScreen.size(performance: info.performanceDisplay ?? false)
                 all.append(mac)
                 save()
                 try? fm.removeItem(at: item.appendingPathComponent("restore"))

@@ -9,6 +9,7 @@ struct InstallView: View {
     @State private var release = MacOSRelease.all.first(where: Installer.haveImage) ?? MacOSRelease.recommended
     @State private var name = "Mac"
     @State private var ramGB = Device.suggestedRAMGB
+    @State private var performance = false
     @State private var deleteAfter = false
     @State private var refresh = 0 // redraws the list when a download is deleted
     @State private var details = false
@@ -111,6 +112,19 @@ struct InstallView: View {
                     .padding(.bottom, 10)
             }
             Rectangle().fill(Desk.hairline).frame(height: 0.5)
+            if Device.installScreen.offersPerformance {
+                let size = Device.installScreen.size(performance: performance)
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle("Performance display", isOn: $performance)
+                        .font(.system(size: 16))
+                    Text("\(size.width) × \(size.height). Performance renders about 30% fewer pixels. You can change this in Mac settings later.")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Desk.dim)
+                }
+                .padding(.horizontal, 17)
+                .padding(.vertical, 10)
+                Rectangle().fill(Desk.hairline).frame(height: 0.5)
+            }
             Toggle("Delete the download after", isOn: $deleteAfter)
                 .font(.system(size: 16))
                 .padding(.horizontal, 17)
@@ -119,7 +133,8 @@ struct InstallView: View {
         .deskCard()
 
         Button(Installer.haveImage(release) ? "Install" : "Download and Install") {
-            installer.start(release, name: name.isEmpty ? "Mac" : name, ramMB: ramGB * 1024, cpus: cpus, keepImage: !deleteAfter)
+            installer.start(release, name: name.isEmpty ? "Mac" : name, ramMB: ramGB * 1024, cpus: cpus,
+                            keepImage: !deleteAfter, performance: performance)
         }
         .buttonStyle(DeskButtonStyle(enabled: jitReady && !Device.chipTooOld))
         .disabled(!jitReady || Device.chipTooOld)

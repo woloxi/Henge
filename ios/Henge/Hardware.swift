@@ -16,10 +16,10 @@ enum Device {
         return (1920, min(max(Int((1920 / shape / 8).rounded()) * 8, 1080), 1440))
     }
 
-    /// Preserve the iPad's shape while reducing the virtual GPU's pixel work.
+    static var installScreen: InstallScreen { InstallScreen(fit: fittingScreen, isPad: isPad) }
+
     static var performanceScreen: (width: Int, height: Int) {
-        let fit = fittingScreen
-        return (1600, Int((Double(fit.height) * 5 / 6 / 8).rounded()) * 8)
+        installScreen.size(performance: true)
     }
 
     /// The panel itself, on its side: every physical pixel, and its real size in mm so that macOS
